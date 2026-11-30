@@ -125,6 +125,10 @@ final class AccessMap
             ['DELETE', 'product-variants/**', ['edit-product']],
             ['GET', 'products', ['view-products']],
             ['GET', 'products/**', ['view-products']],
+            // customer reviews: reading follows viewing products, approving/rejecting follows editing, deleting follows deleting
+            ['GET', 'product-reviews', ['view-products']],
+            ['PUT', 'product-reviews/*/status', ['edit-product']],
+            ['DELETE', 'product-reviews/*', ['delete-product']],
             ['GET', 'product-list', ['view-products', 'access-campaigns']],
             ['GET', 'attribute-list', ['view-products', 'add-product', 'edit-product']],
             ['GET', 'attributes/**', ['view-products', 'add-product', 'edit-product']],

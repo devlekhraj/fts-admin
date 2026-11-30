@@ -72,7 +72,7 @@ export const ecommerceNav: NavGroup[] = [
             { title: 'Categories', routeName: 'admin.product.categories', icon: 'mdi-shape-outline' },
             { title: 'Attributes', routeName: 'admin.product.attributes', icon: 'mdi-tune-variant' },
             { title: 'Brands', routeName: 'admin.product.brands', icon: 'mdi-tag-outline' },
-            // { title: 'Product Reviews', routeName: 'admin.product.reviews', icon: 'mdi-star-box-outline' },
+            { title: 'Product Reviews', routeName: 'admin.product.reviews', icon: 'mdi-star-box-outline' },
         ],
     },
     {

@@ -18,6 +18,7 @@ require __DIR__ . '/admin/route_page.php';
 require __DIR__ . '/admin/route_cart.php';
 require __DIR__ . '/admin/route_wishlist.php';
 require __DIR__ . '/admin/route_faqs.php';
+require __DIR__ . '/admin/route_product_reviews.php';
 
 require __DIR__ . '/admin/route_products.php';
 require __DIR__ . '/admin/route_payment_methods.php';
