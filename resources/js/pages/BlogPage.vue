@@ -13,7 +13,7 @@
         </v-list>
       </v-menu>
 
-      <BlogCreateButton @saved="onBlogCreated" />
+      <BlogCreateButton v-if="auth.can('add-blog')" @saved="onBlogCreated" />
     </template>
   </AppPageHeader>
 
@@ -74,7 +74,7 @@
         <v-btn size="small" variant="outlined" color="primary" @click="onView(item)">
           details
         </v-btn>
-        <BlogDeleteButton :blog="item" @deleted="onBlogDeleted" />
+        <BlogDeleteButton v-if="auth.can('delete-blog')" :blog="item" @deleted="onBlogDeleted" />
       </div>
     </template>
   </AppDataTable>
@@ -93,6 +93,9 @@ import { listBlogCategories, type BlogCategoryListItem } from '@/api/blog-catego
 import AppSelectField from '@/components/shared/AppSelectField.vue';
 import AppSearchTextField from '@/components/shared/AppSearchTextField.vue';
 import AppSearchButton from '@/components/shared/AppSearchButton.vue';
+import { useAuthStore } from '@/stores/auth.store';
+
+const auth = useAuthStore();
 
 type Blog = {
   id: number | string;

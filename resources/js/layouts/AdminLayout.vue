@@ -69,7 +69,8 @@
                     </v-avatar>
                     <div class="d-flex flex-column">
                         <div class="d-flex align-center ga-1 text-body-2 font-weight-medium">
-                            <span>{{ adminDisplayName }}</span>
+                            <router-link :to="{ name: 'admin.account' }" class="text-decoration-none text-high-emphasis"
+                                title="My account: name and password">{{ adminDisplayName }}</router-link>
                             <v-btn icon size="x-small" color="error" :loading="isLoggingOut" variant="text"
                                 @click="logout">
                                 <v-icon>mdi-logout</v-icon>
@@ -96,6 +97,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth.store';
 import { logout as apiLogout } from '@/api/auth.api';
 import { menuByProject, type NavGroup, type ProjectType } from '@/layouts/navigation';
+import { canOpenRoute } from '@/shared/access';
 
 const drawer = ref(true);
 const isLoggingOut = ref(false);
@@ -117,7 +119,22 @@ const openGroups = ref<string[]>([]);
 
 const projectType = String(import.meta.env.VITE_PROJECT_TYPE ?? 'ecommerce').toLowerCase() as ProjectType;
 
-const items = computed<NavGroup[]>(() => menuByProject[projectType] ?? menuByProject.ecommerce);
+const allItems = computed<NavGroup[]>(() => menuByProject[projectType] ?? menuByProject.ecommerce);
+
+// Only the menu entries this admin's role may open; a group with nothing left to open disappears.
+const items = computed<NavGroup[]>(() => {
+    const admin = authStore.admin;
+    const visible: NavGroup[] = [];
+    for (const group of allItems.value) {
+        if (group.items && group.items.length) {
+            const children = group.items.filter((item) => canOpenRoute(admin, item.routeName));
+            if (children.length) visible.push({ ...group, items: children });
+        } else if (canOpenRoute(admin, group.routeName)) {
+            visible.push(group);
+        }
+    }
+    return visible;
+});
 
 watch(items, (groups) => {
     const defaultGroup = 'Dashboard';

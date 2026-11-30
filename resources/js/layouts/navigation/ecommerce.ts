@@ -20,9 +20,12 @@ export const ecommerceNav: NavGroup[] = [
         routeName: 'admin.emi.requests',
     },
     {
-        group: 'Exchange Requests',
+        group: 'Exchange',
         icon: 'mdi-swap-horizontal-circle-outline',
-        routeName: 'admin.exchange.requests',
+        items: [
+            { title: 'Exchange Requests', routeName: 'admin.exchange.requests', icon: 'mdi-swap-horizontal' },
+            { title: 'Exchange Prices', routeName: 'admin.exchange.pricing', icon: 'mdi-cellphone-cog' },
+        ],
     },
     {
         group: 'Orders',
@@ -69,7 +72,7 @@ export const ecommerceNav: NavGroup[] = [
             { title: 'Categories', routeName: 'admin.product.categories', icon: 'mdi-shape-outline' },
             { title: 'Attributes', routeName: 'admin.product.attributes', icon: 'mdi-tune-variant' },
             { title: 'Brands', routeName: 'admin.product.brands', icon: 'mdi-tag-outline' },
-            // { title: 'Product Reviews', routeName: 'admin.product.reviews', icon: 'mdi-star-box-outline' },
+            { title: 'Product Reviews', routeName: 'admin.product.reviews', icon: 'mdi-star-box-outline' },
         ],
     },
     {
@@ -95,7 +98,6 @@ export const ecommerceNav: NavGroup[] = [
         items: [
             { title: 'Payment Methods', routeName: 'admin.paymentMethods.list', icon: 'mdi-credit-card-outline' },
             { title: 'EMI Banks', routeName: 'admin.emi.banks', icon: 'mdi-bank-outline' },
-            { title: 'Exchange Prices', routeName: 'admin.exchange.pricing', icon: 'mdi-cellphone-cog' },
         ],
     },
     {
