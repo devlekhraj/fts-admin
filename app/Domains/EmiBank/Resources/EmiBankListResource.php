@@ -14,6 +14,8 @@ class EmiBankListResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'code' => $this->bank_code,
+            'slug' => $this->slug,
+            'show_on_website' => (bool) $this->show_on_website,
             'created_at' => $this->created_at,
         ];
     }

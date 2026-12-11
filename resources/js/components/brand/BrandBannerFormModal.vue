@@ -43,8 +43,67 @@
             variant="outlined"
             density="comfortable"
             :rules="[rules.url]"
-            placeholder="https://example.com/offer"
+            placeholder="/emi or https://fatafatsewa.com/offer"
+            hint="Where the banner and its button go. Leave empty to scroll to the brand's products."
+            persistent-hint
           />
+        </v-col>
+
+        <v-col cols="12" class="py-0 mt-3">
+          <app-field-label label="Heading (optional)" />
+          <v-text-field
+            v-model="form.heading"
+            variant="outlined"
+            density="comfortable"
+            counter="120"
+            :rules="[rules.max(120)]"
+            placeholder="Defaults to '<Brand> Price in Nepal.'"
+          />
+        </v-col>
+
+        <v-col cols="12" class="py-0">
+          <app-field-label label="Subtitle (optional)" />
+          <v-textarea
+            v-model="form.subtitle"
+            variant="outlined"
+            density="comfortable"
+            rows="2"
+            auto-grow
+            counter="240"
+            :rules="[rules.max(240)]"
+            placeholder="Defaults to 'Explore <Brand> products in Nepal…'"
+          />
+        </v-col>
+
+        <v-col cols="12" md="6" class="py-0">
+          <app-field-label label="Button text (optional)" />
+          <v-text-field
+            v-model="form.ctaLabel"
+            variant="outlined"
+            density="comfortable"
+            counter="40"
+            :rules="[rules.max(40)]"
+            placeholder="Explore products"
+          />
+        </v-col>
+
+        <v-col cols="12" md="6" class="py-0">
+          <app-field-label label="Phone image (optional)" />
+          <v-file-input
+            v-model="form.mobileImage"
+            variant="outlined"
+            density="comfortable"
+            accept="image/*"
+            prepend-icon=""
+            prepend-inner-icon="mdi-cellphone"
+            :label="currentMobileUrl && !form.removeMobileImage ? 'Replace phone image' : 'Select phone image'"
+            hint="Shown on screens up to 600px wide instead of the main image."
+            persistent-hint
+          />
+          <div v-if="currentMobileUrl && !getImageFile(form.mobileImage)" class="d-flex align-center ga-2 mt-2">
+            <v-img :src="currentMobileUrl" max-width="72" max-height="72" contain :class="{ 'opacity-40': form.removeMobileImage }" />
+            <v-checkbox v-model="form.removeMobileImage" label="Remove phone image" density="compact" hide-details />
+          </div>
         </v-col>
 
         <v-col cols="4" class="py-0">
@@ -119,6 +178,10 @@ type BrandBannerItem = {
     is_default?: boolean;
     start_date?: string | null;
     redirect_url?: string | null;
+    heading?: string | null;
+    subtitle?: string | null;
+    cta_label?: string | null;
+    mobile_url?: string | null;
   } | null;
   size_info?: string | null;
 };
@@ -153,7 +216,14 @@ const form = reactive({
   startDate: null as Date | null,
   endDate: null as Date | null,
   status: 'active',
+  heading: '',
+  subtitle: '',
+  ctaLabel: '',
+  mobileImage: null as File | File[] | null,
+  removeMobileImage: false,
 });
+
+const currentMobileUrl = computed(() => String(props.banner?.meta?.mobile_url ?? '').trim());
 
 const statusOptions = [
   { title: 'Active', value: 'active' },
@@ -166,8 +236,11 @@ const rules = {
   url: (value: string) => {
     const text = String(value ?? '').trim();
     if (!text) return true;
-    return /^https?:\/\/.+/i.test(text) ? true : 'Enter a valid http or https URL';
+    return /^(https?:\/\/\S+|\/(?!\/)\S*)$/i.test(text)
+      ? true
+      : 'Enter a full http(s) URL or a site path starting with /';
   },
+  max: (limit: number) => (value: string) => String(value ?? '').trim().length <= limit || `Maximum ${limit} characters`,
 };
 
 const imagePreview = computed(() => imagePreviewUrl.value || String(props.banner?.url ?? '').trim());
@@ -198,6 +271,11 @@ watch(
     form.startDate = toDate(banner?.meta?.start_date ?? null);
     form.endDate = toDate(banner?.meta?.end_date ?? null);
     form.status = String(banner?.meta?.status ?? 'active') === 'inactive' ? 'inactive' : 'active';
+    form.heading = String(banner?.meta?.heading ?? '');
+    form.subtitle = String(banner?.meta?.subtitle ?? '');
+    form.ctaLabel = String(banner?.meta?.cta_label ?? '');
+    form.mobileImage = null;
+    form.removeMobileImage = false;
     imageError.value = '';
     if (imagePreviewUrl.value.startsWith('blob:')) {
       URL.revokeObjectURL(imagePreviewUrl.value);
@@ -294,8 +372,17 @@ async function onSubmit() {
     payload.append('start_date', formatDateToYMD(form.startDate));
     payload.append('end_date', formatDateToYMD(form.endDate));
     payload.append('status', form.status);
+    payload.append('heading', form.heading.trim());
+    payload.append('subtitle', form.subtitle.trim());
+    payload.append('cta_label', form.ctaLabel.trim());
     if (image) {
       payload.append('image', image);
+    }
+    const mobileImage = getImageFile(form.mobileImage);
+    if (mobileImage) {
+      payload.append('mobile_image', mobileImage);
+    } else if (form.removeMobileImage) {
+      payload.append('remove_mobile_image', '1');
     }
 
     const response = isEditMode.value && props.banner?.id

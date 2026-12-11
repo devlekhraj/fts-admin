@@ -13,7 +13,7 @@ final class EmiBankTenuresAction
         $record = EmiBank::query()->findOrFail($id);
 
         return [
-            'tenures' => $record->tenures ?? [],
+            'tenures' => (new \App\Domains\EmiBank\Resources\EmiBankResource($record))->toArray(request())['tenures'],
         ];
     }
 }

@@ -13,7 +13,8 @@ final class EmiBankListAction
     public function execute(EmiBankListData $data): LengthAwarePaginator
     {
         return EmiBank::query()
-            ->orderByDesc('created_at')
+            ->orderBy('sort_order')
+            ->orderBy('name')
             ->paginate($data->perPage);
     }
 }
